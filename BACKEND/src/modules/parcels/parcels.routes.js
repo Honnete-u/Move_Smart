@@ -7,10 +7,10 @@ const { authorize } = require('../../middlewares/rbac');
 const { validate } = require('../../middlewares/validate');
 const { createParcelSchema, updateParcelSchema, updateStatusSchema } = require('./parcels.validation');
 
-router.use(authenticate);
+// Tracking only exposes shipment status and route areas, so it is public.
+router.get('/track/:trackingRef', ctrl.getByTracking);
 
-// Public-ish tracking lookup (all authenticated roles)
-router.get('/track/:trackingRef', authorize('Admin', 'Dispatcher', 'Driver'), ctrl.getByTracking);
+router.use(authenticate);
 
 router.get('/',      authorize('Admin', 'Dispatcher'), ctrl.getAll);
 router.get('/:id',   authorize('Admin', 'Dispatcher', 'Driver'), ctrl.getOne);
