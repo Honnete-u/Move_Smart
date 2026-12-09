@@ -10,6 +10,16 @@ npm run dev      # http://localhost:5173  (starts on the sign-in screen)
 npm run build
 ```
 
+## Run with the backend
+
+Start MySQL, apply `../MoveSmart.sql`, then apply `../BACKEND/seed.sql`. Configure `BACKEND/.env` from
+`BACKEND/.env.example` with your database credentials and JWT secrets. In separate terminals, run
+`npm install && npm run dev` from `BACKEND`, then `npm install && npm run dev` from `Frontend`.
+Vite forwards `/api` requests to `http://localhost:3000`, so the browser talks to the API without a
+separate frontend API setting. The staff sign-in, public parcel tracking, dispatcher overview,
+shipment search, and parcel registration screens use live API data. Other prototype screens remain
+available for navigation and are still demonstrations.
+
 ## How it works
 - `src/screens/<CODE>.jsx` — one component per Figma frame, positioned exactly as in the design (1440×1000 desktop, 390×844 mobile).
 - Every Figma `Go:XX` link is a real button that navigates to screen `XX` (hash routes, e.g. `/#/D1`). Sign-in, sidebars, bottom nav and
@@ -25,4 +35,4 @@ npm run build
 2. **Text and styles were derived from the Figma structure.** Exact colors/sizes were read from the real Figma code for 5 screens
    (A11, D1, D6, P0, M0). The other screens use the same palette, but fills/text colors were assigned by naming rules, and a few
    layer names are stale versus the displayed text (found in M0, fixed via `BYID` in the generator). Re-check unverified screens against Figma.
-3. Static prototype only: inputs are editable but nothing is submitted, and no data is stored.
+3. The API-connected workflows require a running MySQL database and configured backend. The remaining Figma screens are static demonstrations.

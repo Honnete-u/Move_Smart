@@ -1,0 +1,724 @@
+{
+  "info": {
+    "name": "MoveSmart API",
+    "description": "Complete API collection for the MoveSmart Transport & Parcel Delivery Management Platform.\n\n**Setup:**\n1. Set the `base_url` variable to your server (default: http://localhost:3000)\n2. Run the **Login** request first — the collection auto-saves the access token\n3. All other requests use the saved token automatically",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url",     "value": "http://localhost:3000/api/v1" },
+    { "key": "accessToken",  "value": "" },
+    { "key": "refreshToken", "value": "" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "const res = pm.response.json();",
+                "if (res.success) {",
+                "  pm.collectionVariables.set('accessToken',  res.data.accessToken);",
+                "  pm.collectionVariables.set('refreshToken', res.data.refreshToken);",
+                "  pm.test('Login successful', () => pm.response.to.have.status(200));",
+                "}"
+              ]
+            }
+          }],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "url": "{{base_url}}/auth/login",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@movesmart.com\",\n  \"password\": \"Admin@1234\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Refresh Token",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "url": "{{base_url}}/auth/refresh",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Me",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/auth/me"
+          }
+        },
+        {
+          "name": "Change Password",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/auth/change-password",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"Admin@1234\",\n  \"newPassword\": \"NewPass@5678\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Roles",
+      "item": [
+        {
+          "name": "List Roles",
+          "request": { "method": "GET", "url": "{{base_url}}/roles" }
+        },
+        {
+          "name": "Get Role",
+          "request": { "method": "GET", "url": "{{base_url}}/roles/1" }
+        },
+        {
+          "name": "Create Role",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/roles",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Supervisor\",\n  \"description\": \"Supervises dispatchers\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Update Role",
+          "request": {
+            "method": "PUT",
+            "url": "{{base_url}}/roles/4",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Updated description\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Role",
+          "request": { "method": "DELETE", "url": "{{base_url}}/roles/4" }
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "List Users",
+          "request": { "method": "GET", "url": { "raw": "{{base_url}}/users?page=1&limit=20", "query": [{"key":"page","value":"1"},{"key":"limit","value":"20"}] } }
+        },
+        {
+          "name": "Search Users",
+          "request": { "method": "GET", "url": { "raw": "{{base_url}}/users?search=john&role_id=3", "query": [{"key":"search","value":"john"},{"key":"role_id","value":"3"}] } }
+        },
+        {
+          "name": "Get User",
+          "request": { "method": "GET", "url": "{{base_url}}/users/1" }
+        },
+        {
+          "name": "Create User (Dispatcher)",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/users",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role_id\": 2,\n  \"full_name\": \"Jane Dispatcher\",\n  \"email\": \"jane@movesmart.com\",\n  \"phone\": \"+255712345678\",\n  \"password\": \"Dispatch@1234\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Create User (Driver)",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/users",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role_id\": 3,\n  \"full_name\": \"John Driver\",\n  \"email\": \"john.driver@movesmart.com\",\n  \"phone\": \"+255798765432\",\n  \"password\": \"Driver@1234\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Update User",
+          "request": {
+            "method": "PUT",
+            "url": "{{base_url}}/users/2",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"+255799000111\",\n  \"account_status\": \"active\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Deactivate User",
+          "request": { "method": "PATCH", "url": "{{base_url}}/users/2/deactivate" }
+        }
+      ]
+    },
+    {
+      "name": "Vehicles",
+      "item": [
+        {
+          "name": "List Vehicles",
+          "request": { "method": "GET", "url": { "raw": "{{base_url}}/vehicles?is_active=true", "query": [{"key":"is_active","value":"true"}] } }
+        },
+        {
+          "name": "Get Vehicle",
+          "request": { "method": "GET", "url": "{{base_url}}/vehicles/1" }
+        },
+        {
+          "name": "Create Vehicle",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/vehicles",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"plate_number\": \"T 123 ABC\",\n  \"vehicle_type\": \"Motorcycle\",\n  \"capacity_kg\": 50\n}"
+            }
+          }
+        },
+        {
+          "name": "Update Vehicle",
+          "request": {
+            "method": "PUT",
+            "url": "{{base_url}}/vehicles/1",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"capacity_kg\": 75,\n  \"is_active\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Vehicle",
+          "request": { "method": "DELETE", "url": "{{base_url}}/vehicles/1" }
+        }
+      ]
+    },
+    {
+      "name": "Drivers",
+      "item": [
+        {
+          "name": "List Drivers",
+          "request": { "method": "GET", "url": { "raw": "{{base_url}}/drivers?driver_status=available", "query": [{"key":"driver_status","value":"available"}] } }
+        },
+        {
+          "name": "Get Driver",
+          "request": { "method": "GET", "url": "{{base_url}}/drivers/1" }
+        },
+        {
+          "name": "My Driver Profile",
+          "request": { "method": "GET", "url": "{{base_url}}/drivers/me" }
+        },
+        {
+          "name": "Create Driver",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/drivers",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": 3,\n  \"license_number\": \"DL-2024-00123\",\n  \"vehicle_id\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "Update Driver",
+          "request": {
+            "method": "PUT",
+            "url": "{{base_url}}/drivers/1",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"driver_status\": \"available\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Parcel Categories",
+      "item": [
+        {
+          "name": "List Categories",
+          "request": { "method": "GET", "url": "{{base_url}}/parcel-categories" }
+        },
+        {
+          "name": "List Active Categories",
+          "request": { "method": "GET", "url": { "raw": "{{base_url}}/parcel-categories?active=true", "query": [{"key":"active","value":"true"}] } }
+        },
+        {
+          "name": "Create Category",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/parcel-categories",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Electronics\",\n  \"description\": \"Fragile electronic items\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Update Category",
+          "request": {
+            "method": "PUT",
+            "url": "{{base_url}}/parcel-categories/1",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"is_active\": true\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Parcels",
+      "item": [
+        {
+          "name": "List Parcels",
+          "request": { "method": "GET", "url": { "raw": "{{base_url}}/parcels?page=1&limit=20", "query": [{"key":"page","value":"1"},{"key":"limit","value":"20"}] } }
+        },
+        {
+          "name": "Filter by Status",
+          "request": { "method": "GET", "url": { "raw": "{{base_url}}/parcels?status=in_transit&priority=high", "query": [{"key":"status","value":"in_transit"},{"key":"priority","value":"high"}] } }
+        },
+        {
+          "name": "Search Parcels",
+          "request": { "method": "GET", "url": { "raw": "{{base_url}}/parcels?search=John", "query": [{"key":"search","value":"John"}] } }
+        },
+        {
+          "name": "Get Parcel",
+          "request": { "method": "GET", "url": "{{base_url}}/parcels/1" }
+        },
+        {
+          "name": "Track Parcel",
+          "request": { "method": "GET", "url": "{{base_url}}/parcels/track/MS-20261119-ABCD1234" }
+        },
+        {
+          "name": "Register Parcel",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/parcels",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category_id\": 1,\n  \"sender_name\": \"Alice Sender\",\n  \"sender_phone\": \"+255712000001\",\n  \"sender_email\": \"alice@example.com\",\n  \"recipient_name\": \"Bob Recipient\",\n  \"recipient_phone\": \"+255712000002\",\n  \"pickup_address\": \"123 Main St, Dar es Salaam\",\n  \"destination_address\": \"456 End Rd, Arusha\",\n  \"pickup_area\": \"Dar es Salaam\",\n  \"destination_area\": \"Arusha\",\n  \"weight_kg\": 2.5,\n  \"priority\": \"normal\",\n  \"description\": \"Clothing items\",\n  \"delivery_instructions\": \"Call before delivery\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Update Parcel",
+          "request": {
+            "method": "PUT",
+            "url": "{{base_url}}/parcels/1",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"priority\": \"high\",\n  \"delivery_instructions\": \"Ring doorbell twice\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Update Status → pending_pickup",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/parcels/1/status",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"new_status\": \"pending_pickup\",\n  \"remarks\": \"Ready for driver pickup\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Update Status → in_transit",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/parcels/1/status",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"new_status\": \"in_transit\",\n  \"remarks\": \"Picked up by driver\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Update Status → out_for_delivery",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/parcels/1/status",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"new_status\": \"out_for_delivery\",\n  \"remarks\": \"On the way to recipient\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Assignments",
+      "item": [
+        {
+          "name": "List Assignments",
+          "request": { "method": "GET", "url": "{{base_url}}/assignments" }
+        },
+        {
+          "name": "Filter by Driver",
+          "request": { "method": "GET", "url": { "raw": "{{base_url}}/assignments?driver_id=1&assignment_status=assigned", "query": [{"key":"driver_id","value":"1"},{"key":"assignment_status","value":"assigned"}] } }
+        },
+        {
+          "name": "My Assignments (Driver)",
+          "request": { "method": "GET", "url": "{{base_url}}/assignments/my" }
+        },
+        {
+          "name": "Get Assignment",
+          "request": { "method": "GET", "url": "{{base_url}}/assignments/1" }
+        },
+        {
+          "name": "Assign Parcel to Driver",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/assignments",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"parcel_id\": 1,\n  \"driver_id\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "Re-assign to Another Driver",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/assignments",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"parcel_id\": 1,\n  \"driver_id\": 2,\n  \"reassign_reason\": \"Original driver unavailable\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Acknowledge Assignment (Driver)",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/assignments/1/acknowledge"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Confirmations",
+      "item": [
+        {
+          "name": "List Confirmations",
+          "request": { "method": "GET", "url": "{{base_url}}/confirmations" }
+        },
+        {
+          "name": "Get Confirmation",
+          "request": { "method": "GET", "url": "{{base_url}}/confirmations/1" }
+        },
+        {
+          "name": "Get by Parcel",
+          "request": { "method": "GET", "url": "{{base_url}}/confirmations/parcel/1" }
+        },
+        {
+          "name": "Confirm Delivery (Driver)",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/confirmations",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"parcel_id\": 1,\n  \"delivered_at\": \"2026-11-19T14:30:00Z\",\n  \"delivery_note\": \"Delivered to gate security, receipt signed\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Exceptions",
+      "item": [
+        {
+          "name": "List Exceptions",
+          "request": { "method": "GET", "url": { "raw": "{{base_url}}/exceptions?exception_status=open", "query": [{"key":"exception_status","value":"open"}] } }
+        },
+        {
+          "name": "Get Exception",
+          "request": { "method": "GET", "url": "{{base_url}}/exceptions/1" }
+        },
+        {
+          "name": "Report Exception (Driver)",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/exceptions",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"parcel_id\": 1,\n  \"reason_id\": 1,\n  \"details\": \"Recipient not home after 3 attempts\",\n  \"next_action\": \"Re-schedule delivery for tomorrow\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Resolve Exception",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/exceptions/1/resolve",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"next_action\": \"Parcel returned to hub, re-delivery scheduled\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Update Exception",
+          "request": {
+            "method": "PUT",
+            "url": "{{base_url}}/exceptions/1",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"exception_status\": \"in_review\",\n  \"next_action\": \"Dispatcher reviewing with driver\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Exception Reasons",
+      "item": [
+        {
+          "name": "List Reasons",
+          "request": { "method": "GET", "url": "{{base_url}}/exception-reasons" }
+        },
+        {
+          "name": "Create Reason",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/exception-reasons",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"label\": \"Recipient Not Home\",\n  \"description\": \"No one available at delivery address\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Reason - Wrong Address",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/exception-reasons",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"label\": \"Wrong Address\",\n  \"description\": \"Address on parcel is incorrect or incomplete\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Reason - Damaged",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/exception-reasons",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"label\": \"Parcel Damaged\",\n  \"description\": \"Parcel sustained damage during transit\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Update Reason",
+          "request": {
+            "method": "PUT",
+            "url": "{{base_url}}/exception-reasons/1",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"is_active\": true\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Status History",
+      "item": [
+        {
+          "name": "All History",
+          "request": { "method": "GET", "url": "{{base_url}}/status-history" }
+        },
+        {
+          "name": "History for Parcel",
+          "request": { "method": "GET", "url": "{{base_url}}/status-history/parcel/1" }
+        }
+      ]
+    },
+    {
+      "name": "Status Transitions",
+      "item": [
+        {
+          "name": "List All Transitions",
+          "request": { "method": "GET", "url": "{{base_url}}/status-transitions" }
+        },
+        {
+          "name": "Create Transition",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/status-transitions",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"from_status\": \"delivered\",\n  \"to_status\": \"returned\",\n  \"allowed_role\": \"Admin\",\n  \"description\": \"Admin marks a delivered parcel as returned\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Transition",
+          "request": { "method": "DELETE", "url": "{{base_url}}/status-transitions/1" }
+        }
+      ]
+    },
+    {
+      "name": "Audit Logs",
+      "item": [
+        {
+          "name": "List Audit Logs",
+          "request": { "method": "GET", "url": "{{base_url}}/audit-logs" }
+        },
+        {
+          "name": "Filter by Entity",
+          "request": { "method": "GET", "url": { "raw": "{{base_url}}/audit-logs?entity_type=parcel&action=STATUS_CHANGE", "query": [{"key":"entity_type","value":"parcel"},{"key":"action","value":"STATUS_CHANGE"}] } }
+        },
+        {
+          "name": "Get Audit Log Entry",
+          "request": { "method": "GET", "url": "{{base_url}}/audit-logs/1" }
+        }
+      ]
+    },
+    {
+      "name": "App Settings",
+      "item": [
+        {
+          "name": "List Settings",
+          "request": { "method": "GET", "url": "{{base_url}}/app-settings" }
+        },
+        {
+          "name": "Get Setting",
+          "request": { "method": "GET", "url": "{{base_url}}/app-settings/company_name" }
+        },
+        {
+          "name": "Upsert Setting",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/app-settings",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"setting_key\": \"company_name\",\n  \"setting_value\": \"MoveSmart Logistics Ltd\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Bulk Upsert Settings",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/app-settings/bulk",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"settings\": [\n    { \"setting_key\": \"company_phone\", \"setting_value\": \"+255700000000\" },\n    { \"setting_key\": \"company_email\", \"setting_value\": \"ops@movesmart.com\" },\n    { \"setting_key\": \"max_parcel_weight_kg\", \"setting_value\": \"500\" },\n    { \"setting_key\": \"support_hours\", \"setting_value\": \"Mon-Sat 8am-6pm\" }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Setting",
+          "request": { "method": "DELETE", "url": "{{base_url}}/app-settings/company_name" }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "item": [
+        {
+          "name": "Overview (KPIs)",
+          "request": { "method": "GET", "url": "{{base_url}}/dashboard/overview" }
+        },
+        {
+          "name": "Today Snapshot",
+          "request": { "method": "GET", "url": "{{base_url}}/dashboard/today" }
+        },
+        {
+          "name": "Parcel Trend (30 days)",
+          "request": { "method": "GET", "url": { "raw": "{{base_url}}/dashboard/parcel-trend?days=30", "query": [{"key":"days","value":"30"}] } }
+        },
+        {
+          "name": "Delivery Performance (30 days)",
+          "request": { "method": "GET", "url": { "raw": "{{base_url}}/dashboard/delivery-performance?days=30", "query": [{"key":"days","value":"30"}] } }
+        },
+        {
+          "name": "Top Drivers",
+          "request": { "method": "GET", "url": { "raw": "{{base_url}}/dashboard/top-drivers?limit=10", "query": [{"key":"limit","value":"10"}] } }
+        },
+        {
+          "name": "Area Stats",
+          "request": { "method": "GET", "url": "{{base_url}}/dashboard/area-stats" }
+        },
+        {
+          "name": "Parcels by Category",
+          "request": { "method": "GET", "url": "{{base_url}}/dashboard/by-category" }
+        },
+        {
+          "name": "Exceptions by Reason",
+          "request": { "method": "GET", "url": "{{base_url}}/dashboard/exceptions-by-reason" }
+        },
+        {
+          "name": "Active Parcels by Priority",
+          "request": { "method": "GET", "url": "{{base_url}}/dashboard/active-by-priority" }
+        },
+        {
+          "name": "Recent Activity Feed",
+          "request": { "method": "GET", "url": { "raw": "{{base_url}}/dashboard/recent-activity?limit=20", "query": [{"key":"limit","value":"20"}] } }
+        }
+      ]
+    },
+    {
+      "name": "Health Check",
+      "item": [
+        {
+          "name": "Health",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "http://localhost:3000/health"
+          }
+        }
+      ]
+    }
+  ]
+}
